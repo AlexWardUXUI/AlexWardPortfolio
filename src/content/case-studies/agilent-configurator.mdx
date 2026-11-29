@@ -4,7 +4,7 @@ title: "Agilent configurator"
 eyebrow: "Past experiences"
 seo:
   title: "Agilent configurator | Alex Ward"
-  description: "Designing an interactive product configurator to help customers explore complex laboratory equipment."
+  description: "Turning a sales-led purchase of mass spectrometry instruments into a self-service configurator, tested with laboratory managers."
 hero:
   image:
     src: "/assets/img/agilent/hero.png"
@@ -21,93 +21,72 @@ import Columns from '../../components/molecules/Columns.astro';
 import Figure from '../../components/molecules/Figure.astro';
 import Gallery from '../../components/organisms/Gallery.astro';
 
-## Introduction
-
-Configuring expensive, complex, and specialized scientific instruments is a lengthy and intricate process. This project examined the customer, design, business, and content needs of a configurator aimed at enhancing lead qualification within the instrument sales process. A complex instrument served as the pilot for an e-commerce tool intended for use across Agilent's instrument portfolio.
-
-### Project overview
+## Summary
 
 <Columns>
 <div>
 
-**Role:** Lead UX/UI designer
+**Problem:** Buying a mass spectrometry system meant knowing the catalogue or waiting on a sales rep. Every choice depended on the one before it.
 
-**Agency stakeholders:** Junior designer, Account manager and myself
+**Approach:** I turned expert knowledge into a configurator journey, then built two interaction models as prototypes. I tested both with laboratory managers.
 
-**Client side:** Subject matter experts, VPs (sponsors) and their internal design team
-
-**Timeline:** 3 months
-
-**Problem statement:** How can we reduce the number of steps mass spectrometry customers need to take to purchase complex instruments?
+**Outcome:** The tests showed which model to build and which parts already worked. The client asked for further projects off the back of it.
 
 </div>
 <div>
 
-**Phase 1:** Completed prior to this project
+**Role:** Lead UX/UI designer at Wyoming Interactive
 
-- Thermo Fisher configurator test (competitor analysis)
-- Sales rep conversations (Stakeholder research)
-- Lead qualification vs Full Bill of materials
+**Team:** A junior designer and an account manager on our side. Agilent's subject matter experts, VP sponsors and in-house design team on theirs.
 
-**Phase 2** (this project):
+**Timeline:** 3 months, with one round of research with 7+ laboratory managers
 
-- Development of mid-fidelity design variants
-- Content consulting
-- Prototyping
-- End-user research
+**Status:** Pilot. Tested, not launched.
 
 </div>
 </Columns>
 
-### Project goals
+## The problem
 
-Building on insights from Phase 1, we identified key customer needs—primarily enabling self-service for expensive, specialized equipment that traditionally required extensive catalog knowledge. To design, develop, and effectively test a lead qualification tool, we set the following objectives:
+Mass spectrometry systems are expensive and specialised. A customer picks a pump, then a pump head, injector and detector. Each choice limits what comes next, so buyers needed catalogue knowledge or a sales rep to get it right.
 
-**Understand user sentiment toward lead qualification configurators.**
+Agilent wanted to cut the steps to purchase. They also wanted better leads, because sales reps spent time on enquiries that went nowhere. One complex instrument would be the pilot for a tool used across their instrument range.
 
-- Did laboratory managers comprehend the level of detail provided?
-- Did they perceive lead qualification as valuable?
+We framed it as one question: **how can we reduce the steps mass spectrometry customers need to take to purchase complex instruments?**
 
-**Establish a strong understanding of the client and their stakeholders.**
+### What we already knew
 
-- As a new client, demonstrating value would help foster long-term collaboration.
+A first phase, before I joined, had tested a competitor's configurator (Thermo Fisher) and spoken to sales reps. It also weighed a full bill of materials against a lighter lead qualification tool. Lead qualification won, because it gave sales a better starting point without asking customers for every part number.
 
-**Gain specialized knowledge of Agilent's product offerings.**
+That left three things to find out:
 
-- Ensured that our designs showcased existing content effectively while identifying opportunities for improvement.
+- **Would laboratory managers understand the level of detail?** Too little and the quote is useless. Too much and they give up.
+- **Would they see lead qualification as worth their time?** If not, they'd go straight back to calling a rep.
+- **Could Agilent's existing content carry the journey?** We needed to know what to reuse and what to rewrite.
 
-## Design process
-
-We set out a process to follow throughout the project which was based around design thinking, whilst still allowing us to retain the timeline the project had.
+## Approach
 
 <Figure image={{ src: "/assets/img/agilent/design-process.png", alt: "Design process", width: 900, height: 363 }} fit="contain" aspect="900 / 363" />
 
-### Developing Concepts and Prototypes
+### 1. Learning the domain fast
 
-**Market Research and Inspiration**
+I had no background in mass spectrometry, and the configuration rules lived in experts' heads. Workshops with Agilent's subject matter experts were the fastest way in. Together we mapped every dependency between components, then reviewed the journey until each rule held up.
 
-- Analyzed existing content and its usage across the Agilent website.
-- Engaged SMEs and content managers to determine the scope of potential content enhancements.
-- Conducted heuristic analysis of both direct competitors (Thermo Fisher) and best-in-class configurators (e.g., Volvo, Apple, Google).
+Content mattered as much as layout. I audited how product content was used across Agilent's site. Then I agreed with their content managers what to reuse and rewrite.
 
-**Crafting a Realistic User Journey**
+### 2. Looking outside the category
 
-Mass spectrometry systems require highly specific configurations based on prior selections. My primary focus was translating SME insights into a structured journey that could be validated and refined collaboratively. This was achieved through:
+To widen our reference points, I ran heuristic reviews of the Thermo Fisher configurator and consumer ones from Volvo, Apple and Google. The consumer examples showed how to guide people through linked choices without overwhelming them.
 
-- **Workshops** to gather core information.
-- **Reviewing and refining content-driven configurator journeys.**
+### 3. Two interaction models, not one
 
-**Mid-Fidelity Variants**
-
-- Created and iterated on annotated static designs to explore content options.
-- Maintained a minimal visual approach to emphasize content clarity.
+The open question was structure. A **Stepper** shows one decision per screen. A **Scroller** keeps every decision on one page. I designed both as annotated mid-fidelity screens, with minimal styling, so feedback focused on content and flow.
 
 <Figure image={{ src: "/assets/img/agilent/mid-fidelity.png", alt: "Annotated mid-fidelity designs", width: 900, height: 538 }} fit="contain" aspect="900 / 538" />
 
-**Prototyping**
+### 4. Prototypes that behave like the real thing
 
-- Developed two design variants into functional prototypes.
-- Incorporated conditional logic to simulate realistic user flows for testing.
+Static screens couldn't test linked choices, because the options change with every selection. I built both variants as prototypes with conditional logic. Choosing a pump changed which pump heads appeared, and the prototype explained why. Both variants had the same content, so the test compared structure and nothing else.
 
 <Columns gap="sm">
   <Figure image={{ src: "/assets/img/agilent/prototype-1.gif", alt: "Animated prototype: choosing a pump, with an explanation of why only one option is available" }} fit="contain" aspect="445 / 363" />
@@ -124,24 +103,11 @@ Mass spectrometry systems require highly specific configurations based on prior 
   columns={3}
 />
 
-### Research Approach
+### 5. One round of research, so every question counted
 
-**Planning the Research**
+With budget for one round of testing, there was no second chance to ask. I turned the sales team's pain points into hypotheses and built the script around them. Then I interviewed at least seven laboratory managers while they worked through both prototypes. The questions were non-leading, so their reactions came from the designs.
 
-- Used internal pain points to develop hypotheses and structure the research plan.
-- Focused on a clear direction, given that only one round of testing was available within the project scope.
-- Developed a research script with non-leading questions.
-- Conducted user interviews with laboratory managers.
-
-### Presenting Research Insights
-
-**Delivering Research Findings**
-
-Effectively communicating research findings to senior stakeholders was crucial to maximizing impact. Since the client primarily used presentations, we aligned our reporting format accordingly.
-
-**Project Impact**
-
-The research findings were highly praised, with feedback stating that it was the most comprehensive research the client had ever received from an agency. While the project did not lead to the immediate release of a configurator, it paved the way for subsequent projects and further collaboration between the agency and Agilent.
+## Outcome
 
 <Gallery
   feature={{ src: "/assets/img/agilent/research-1.png", alt: "Research slide grouping positive feedback, negative feedback and observations by significance" }}
@@ -153,7 +119,28 @@ The research findings were highly praised, with feedback stating that it was the
   itemFit="contain"
 />
 
-### Lessons learned
+### What the research settled
 
-- Detailed prototyping is invaluable for content research and validation.
-- Setting clear expectations and keeping stakeholders engaged throughout the process is crucial for project success.
+- **Scroller over Stepper.** Laboratory managers preferred seeing every decision on one page, so we recommended the Scroller for build.
+- **Keep what worked.** The number of steps, content delivery, summary page, pricing and single choices all tested well. That told Agilent where not to spend more effort.
+- **Clear next changes.** I grouped feedback by significance, so the client could see what to fix first.
+
+{/* TODO Alex: add one or two concrete findings, e.g. how many managers completed a configuration, or a quote that changed the design. */}
+
+### What changed for the client
+
+Agilent's team used presentations to make decisions, so I reported the findings as a deck for their VP sponsors. They said it was the most thorough research they'd had from an agency.
+
+The configurator wasn't released straight after this phase. But the work led to further projects between the agency and Agilent. For a new client, that was the business goal.
+
+## What I'd push for at launch
+
+A configurator only proves itself in sales. So I'd push Agilent for two things before release:
+
+- **Track where sales start.** Count how many sales begin in the configurator, compared with those that start with a sales agent.
+- **Agree a baseline for success.** Ask the business what it wants to achieve three months after release, then measure against it.
+
+## Reflection
+
+- Prototypes with real logic test content best. People react to what the product does, not what it says.
+- With a new client, regular check-ins with sponsors kept decisions moving inside a three-month window.
