@@ -19,6 +19,8 @@ import ColorTable from '../components/showcase/ColorTable.astro';
 import TypeScale from '../components/showcase/TypeScale.astro';
 import Foundations from '../components/showcase/Foundations.astro';
 import ComponentCatalogue from '../components/showcase/ComponentCatalogue.astro';
+import TokenPipeline from '../components/organisms/TokenPipeline.astro';
+import type { PipelineStep } from '../types/schema';
 import { brand, designSystemNav, designSystemCopy } from '../data/site';
 import {
   allTokens,
@@ -45,16 +47,33 @@ const sections = [
   { id: 'schema', label: 'Content schema' },
 ];
 
-const tokenSample = `// tokens/semantic.json
-"text": {
-  "link": { "$type": "color", "$value": "{color.primary.default}" }
-}
-
-// generated: src/styles/tokens.css
---color-text-link: var(--color-primary-default);
-
-// generated: src/tokens/tokens.ts
-token('color.text.link') // → "var(--color-text-link)"`;
+const pipelineSteps: PipelineStep[] = [
+  {
+    title: 'Source',
+    file: 'semantic.json',
+    lang: 'json',
+    code: `"text": {
+  "link": {
+    "$type": "color",
+    "$value": "{color.primary.default}"
+  }
+}`,
+  },
+  {
+    title: 'CSS',
+    file: 'tokens.css',
+    lang: 'css',
+    code: `--color-text-link:
+  var(--color-primary-default);`,
+  },
+  {
+    title: 'TypeScript',
+    file: 'tokens.ts',
+    lang: 'ts',
+    code: `token('color.text.link');
+// "var(--color-text-link)"`,
+  },
+];
 
 const mdxSample = mdxExcerpt('shotscope.mdx', 40);
 const maxFiles = Math.max(...mdxComponents.map((c) => c.files), 1);
@@ -83,6 +102,12 @@ const principles = [
         <CaseHeader eyebrow={designSystemCopy.eyebrow} title={designSystemCopy.title} />
         <Text style="lead" color="emphasis">{designSystemCopy.intro}</Text>
       </div>
+
+      <TokenPipeline
+        title="One token, three outputs"
+        caption="Written once in JSON, built by scripts/build-tokens.mjs"
+        steps={pipelineSteps}
+      />
 
       <div class="ds__stats">
         <Stat value={allTokens.length} label="Design tokens" detail={`${tierCounts.primitive} primitive · ${tierCounts.semantic} semantic`} />
@@ -128,7 +153,6 @@ const principles = [
           <AliasChain path="color.border.focus" />
           <AliasChain path="color.text.muted" />
         </div>
-        <CodeBlock label="One token, three outputs" code={tokenSample} />
       </DocSection>
 
       <DocSection

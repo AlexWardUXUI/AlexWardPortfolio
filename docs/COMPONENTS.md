@@ -24,11 +24,11 @@ Every component's props are a TypeScript interface in `src/types/schema.ts`. Com
 | ChipGroup | `ChipGroupProps` | wrapping row of Chips |
 | Figure | `FigureProps` | rounded media; `width` content / wide |
 | Columns | `ColumnsProps` | two columns in MDX; stacks on tablet |
-| CodeBlock | `CodeBlockProps` | labelled, scrollable code |
+| CodeBlock | `CodeBlockProps` | dark editor window: file tab, copy button, line numbers, build-time syntax highlighting (`src/lib/highlight.ts`), language bar; wrapped lines keep their number; optional `notes` pinned to lines by numbered markers (beside the code from 640px of container width, underneath below) |
 | Stat | `StatProps` | counted value, label, detail |
 | ContrastBadge | `ContrastBadgeProps` | WCAG ratio, passes only at AAA (7:1) |
 
-## Organisms (10)
+## Organisms (11)
 
 | Component | Props | Notes |
 |---|---|---|
@@ -42,6 +42,7 @@ Every component's props are a TypeScript interface in `src/types/schema.ts`. Com
 | CaseFooter | `CaseFooterProps` | label and contact prompt |
 | VariantPlayground | `VariantPlaygroundProps` | CSS-only switcher for ProjectCard variants |
 | SystemTeaser | `SystemTeaserProps` | home section linking to /design-system/ |
+| TokenPipeline | `TokenPipelineProps` | design system hero: one token traced through each build output as numbered code cards joined by the featured edge gradient; stacks vertically below 860px |
 
 ## Templates and pages
 
@@ -63,8 +64,8 @@ Two tiers in `tokens/` (W3C DTCG format), built by `scripts/build-tokens.mjs`:
 
 | Tier | File | Count | Purpose |
 |---|---|---|---|
-| Primitive | `primitive.json` | 106 | Raw values: palette (all AAA), type scale, spacing, radius, sizes, blur, breakpoints, motion |
-| Semantic | `semantic.json` | 58 | Purpose names: `color.primary`, `color.text.*`, `color.surface.*` (incl. glass), eight typography styles, `shadow.elevation-0..3`, `effect.glass-blur-*`, `color.backdrop.*` |
+| Primitive | `primitive.json` | 114 | Raw values: palette (all AAA), type scale, spacing, radius, sizes, blur, breakpoints, motion |
+| Semantic | `semantic.json` | 69 | Purpose names: `color.primary`, `color.text.*`, `color.surface.*` (incl. glass), `color.code.*` (editor, all text 7:1+ on #0d1117), eight typography styles, `shadow.elevation-0..3`, `effect.glass-blur-*`, `color.backdrop.*` |
 
 The third, component tier was removed: on a single site most component tokens were one-to-one renames of a semantic token.
 

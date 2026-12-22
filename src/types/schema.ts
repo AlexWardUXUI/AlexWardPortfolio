@@ -7,6 +7,8 @@
  * interfaces, so invalid content fails `astro check` before it reaches the page.
  */
 
+import type { CodeLang } from '../lib/highlight';
+
 import type { CollectionEntry } from 'astro:content';
 
 /* -------------------------------------------------------------------------- */
@@ -73,7 +75,7 @@ export interface TextProps {
 }
 
 /** Icons in src/components/atoms/Icon.astro. Always decorative: the label carries the meaning. */
-export type IconName = 'menu' | 'work' | 'system' | 'home' | 'message' | 'external';
+export type IconName = 'menu' | 'work' | 'system' | 'home' | 'message' | 'external' | 'chevron';
 
 export interface IconProps {
   name: IconName;
@@ -157,8 +159,41 @@ export interface ColumnsProps {
 
 export interface CodeBlockProps {
   code: string;
-  /** Shown above the code, e.g. a file path. */
+  /** File tab text, e.g. a file path. Also used to guess the language. */
   label?: string;
+  /** Syntax highlighting. Guessed from label when omitted. */
+  lang?: CodeLang;
+  /** Line numbers in the gutter. Default true. */
+  lineNumbers?: boolean;
+  /** Numbered notes beside the code, each pinned to a line by a marker. */
+  notes?: CodeNote[];
+}
+
+export interface CodeNote {
+  /** 1-based line the marker sits on. */
+  line: number;
+  /** Shown in code style, e.g. a prop name. */
+  title: string;
+  /** Short qualifier after the title, e.g. "optional". */
+  tag?: string;
+  text: string;
+}
+
+export interface PipelineStep {
+  /** Step name, e.g. "Source" or "CSS". */
+  title: string;
+  /** File name shown on the card. */
+  file: string;
+  code: string;
+  lang: CodeLang;
+}
+
+export interface TokenPipelineProps {
+  title: string;
+  /** One line under the title, e.g. which script builds the outputs. */
+  caption?: string;
+  /** Two to four steps, shown left to right (top to bottom on small screens). */
+  steps: PipelineStep[];
 }
 
 export interface StatProps {
