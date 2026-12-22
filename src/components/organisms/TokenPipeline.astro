@@ -1,0 +1,141 @@
+---
+/** Organism: TokenPipeline. Hero for the design system page: one token traced through each build output, as numbered code cards joined by the featured edge gradient. */
+import type { TokenPipelineProps } from '../../types/schema';
+import { highlight } from '../../lib/highlight';
+
+type Props = TokenPipelineProps;
+
+const { title, caption, steps } = Astro.props;
+---
+
+<section class="pipeline" aria-labelledby="pipeline-title">
+  <header class="pipeline__head">
+    <h2 id="pipeline-title" class="type-heading-md">{title}</h2>
+    {caption && <p class="type-body pipeline__caption">{caption}</p>}
+  </header>
+  <ol class="pipeline__steps">
+    {steps.map((step, i) => (
+      <li class:list={['pipeline__step', { 'pipeline__step--source': i === 0 }]}>
+        <div class="pipeline__step-head">
+          <span class="pipeline__num type-label" aria-hidden="true">{i + 1}</span>
+          <span class="type-label">{step.title}</span>
+          <span class="pipeline__file type-code">{step.file}</span>
+        </div>
+        <pre class="pipeline__code type-code"><code set:html={highlight(step.code, step.lang).join('\n')} /></pre>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .pipeline {
+    position: relative;
+    padding: var(--space-32);
+    border-radius: var(--radius-2xl);
+    color: var(--color-code-text);
+    background:
+      radial-gradient(120% 90% at 0% 0%, var(--color-backdrop-glow-primary), transparent 55%),
+      radial-gradient(90% 80% at 100% 100%, var(--color-backdrop-glow-secondary), transparent 55%),
+      var(--color-code-surface);
+    overflow: hidden;
+  }
+  .pipeline__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-8) var(--space-24);
+    margin-bottom: var(--space-24);
+  }
+  .pipeline__head h2 {
+    margin: 0;
+    color: var(--color-code-text);
+  }
+  .pipeline__caption {
+    margin: 0;
+    color: var(--color-code-text-muted);
+  }
+  .pipeline__steps {
+    position: relative;
+    display: grid;
+    /* The source card is wider: it holds the longest lines */
+    grid-template-columns: minmax(0, 1.4fr);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* The connector: one gradient line behind the cards, through the step numbers */
+  .pipeline__steps::before {
+    content: '';
+    position: absolute;
+    top: 26px;
+    left: var(--space-24);
+    right: var(--space-24);
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-border-featured-start), var(--color-border-featured-end));
+  }
+  .pipeline__step {
+    position: relative;
+    min-width: 0;
+    border: 1px solid var(--color-code-border);
+    border-radius: var(--radius-md);
+    background: var(--color-code-bar);
+    overflow: hidden;
+  }
+  .pipeline__step--source {
+    border-color: var(--color-border-featured-start);
+  }
+  .pipeline__step-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-16);
+    border-bottom: 1px solid var(--color-code-border);
+  }
+  .pipeline__num {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--color-border-featured-start), var(--color-border-featured-end));
+    color: var(--color-code-surface);
+  }
+  .pipeline__file {
+    margin-left: auto;
+    color: var(--color-code-text-muted);
+    overflow-wrap: anywhere;
+  }
+  .pipeline__code {
+    margin: 0;
+    padding: var(--space-16);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .pipeline :global(.tok-keyword) { color: var(--color-code-keyword); }
+  .pipeline :global(.tok-string) { color: var(--color-code-string); }
+  .pipeline :global(.tok-property) { color: var(--color-code-property); }
+  .pipeline :global(.tok-number) { color: var(--color-code-number); }
+  .pipeline :global(.tok-comment) { color: var(--color-code-comment); font-style: italic; }
+
+  @media (max-width: 860px) {
+    .pipeline { padding: var(--space-20); }
+    .pipeline__steps { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: var(--space-16); }
+    .pipeline__steps::before {
+      top: var(--space-24);
+      bottom: var(--space-24);
+      left: 28px;
+      right: auto;
+      width: 2px;
+      height: auto;
+      background: linear-gradient(180deg, var(--color-border-featured-start), var(--color-border-featured-end));
+    }
+  }
+  @media (forced-colors: active) {
+    .pipeline__steps::before { display: none; }
+    .pipeline__step { border-color: CanvasText; }
+  }
+</style>

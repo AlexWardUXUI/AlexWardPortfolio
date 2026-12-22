@@ -1,36 +1,234 @@
 ---
-/** Molecule: CodeBlock. Code sample with an optional file label. Long lines wrap rather than scroll. */
+/** Molecule: CodeBlock. Code in a dark editor window: file tab, copy button, line numbers, syntax highlighting and a language bar. Long lines wrap, and wrapped lines keep their number. Optional notes sit beside the code, pinned to lines by numbered markers. */
 import type { CodeBlockProps } from '../../types/schema';
+import { highlight, langFromPath, langLabel } from '../../lib/highlight';
 
 type Props = CodeBlockProps;
 
-const { code, label } = Astro.props;
+const { code, label, lang, lineNumbers = true, notes = [] } = Astro.props;
+const language = lang ?? langFromPath(label);
+const lines = highlight(code, language);
+const markerFor = new Map(notes.map((n, i) => [n.line, i + 1]));
 ---
 
 <figure class="code-block">
-  {label && <figcaption class="code-block__label type-code">{label}</figcaption>}
-  <pre class="code-block__pre type-code"><code>{code}</code></pre>
+  <div class="code-block__bar">
+    <figcaption class="code-block__tab type-code">{label ?? langLabel[language]}</figcaption>
+    <button type="button" class="code-block__copy type-label" data-copy>
+      <span data-copy-label>Copy</span><span class="visually-hidden"> code{label ? `: ${label}` : ''}</span>
+    </button>
+  </div>
+  <div class:list={['code-block__body', { 'code-block__body--notes': notes.length > 0 }]}>
+    <pre class:list={['code-block__pre type-code', { 'code-block__pre--numbered': lineNumbers }]}><code>{lines.map((l, i) => (
+      <span class="code-block__line"><span class="code-block__text"><Fragment set:html={l || ' '} />{markerFor.has(i + 1) && <span class="code-block__marker" aria-hidden="true">{markerFor.get(i + 1)}</span>}</span></span>
+    ))}</code></pre>
+    {notes.length > 0 && (
+      <ol class="code-block__notes">
+        {notes.map((n, i) => (
+          <li class="code-block__note">
+            <span class="code-block__marker" aria-hidden="true">{i + 1}</span>
+            <div>
+              <p class="code-block__note-title"><code class="type-code">{n.title}</code>{n.tag && <span class="type-caption code-block__note-tag">{n.tag}</span>}</p>
+              <p class="type-caption code-block__note-text">{n.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+  <div class="code-block__status type-code">
+    <span>{langLabel[language]}</span>
+    <span>{lines.length} {lines.length === 1 ? 'line' : 'lines'}</span>
+  </div>
+  <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
 </figure>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.code-block [data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const block = button.closest('.code-block');
+      // Markers are decoration: copy the code without them
+      const lines = [...(block?.querySelectorAll('.code-block__text') ?? [])].map((l) =>
+        [...l.childNodes].filter((n) => !(n instanceof HTMLElement && n.classList.contains('code-block__marker'))).map((n) => n.textContent).join(''),
+      );
+      const label = button.querySelector('[data-copy-label]');
+      const status = block?.querySelector('[data-copy-status]');
+      let message = 'Copied';
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+      } catch {
+        message = 'Copy failed';
+      }
+      if (label) label.textContent = message;
+      if (status) status.textContent = message === 'Copied' ? 'Code copied to clipboard' : 'Copy failed';
+      setTimeout(() => {
+        if (label) label.textContent = 'Copy';
+        if (status) status.textContent = '';
+      }, 1600);
+    });
+  });
+</script>
 
 <style>
   .code-block {
+    container-type: inline-size;
     margin: 0;
     min-width: 0;
-    border-radius: var(--radius-md);
-    background: var(--color-surface-sunken);
+    border: 1px solid var(--color-code-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-code-surface);
+    color: var(--color-code-text);
     overflow: hidden;
   }
-  .code-block__label {
-    padding: var(--space-8) var(--space-16);
-    border-bottom: 1px solid var(--color-surface-default);
-    color: var(--color-text-muted);
+  .code-block__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding: var(--space-8) var(--space-12);
+    background: var(--color-code-bar);
+    border-bottom: 1px solid var(--color-code-border);
   }
-  /* Long lines wrap instead of scrolling sideways: easier to read than strict code formatting */
+  /* The active file tab: surface colour with an underline in the property blue */
+  .code-block__tab {
+    padding: var(--space-6) var(--space-12);
+    border-radius: var(--radius-xs);
+    background: var(--color-code-surface);
+    box-shadow: inset 0 -2px 0 var(--color-code-property);
+    color: var(--color-code-text);
+    overflow-wrap: anywhere;
+  }
+  .code-block__copy {
+    flex: none;
+    min-height: var(--size-target);
+    padding: 0 var(--space-12);
+    border: 1px solid var(--color-code-text-muted);
+    border-radius: var(--radius-xs);
+    background: none;
+    color: var(--color-code-text-muted);
+    cursor: pointer;
+  }
+  .code-block__copy:hover {
+    color: var(--color-code-text);
+    border-color: var(--color-code-text);
+  }
+  .code-block__copy:focus-visible {
+    outline: 2px solid var(--color-code-property);
+    outline-offset: 2px;
+  }
   .code-block__pre {
     margin: 0;
-    padding: var(--space-16);
-    color: var(--color-text-emphasis);
+    padding: var(--space-16) var(--space-20);
+    counter-reset: line;
+  }
+  .code-block__pre code {
+    display: grid;
+  }
+  /* Long lines wrap instead of scrolling sideways; the number stays on the first row */
+  .code-block__text {
+    min-width: 0;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  .code-block__pre--numbered {
+    padding-left: 0;
+  }
+  .code-block__pre--numbered .code-block__line {
+    display: grid;
+    grid-template-columns: 3.5ch minmax(0, 1fr);
+    column-gap: var(--space-16);
+  }
+  .code-block__pre--numbered .code-block__line::before {
+    counter-increment: line;
+    content: counter(line);
+    padding-right: var(--space-12);
+    border-right: 1px solid var(--color-code-border);
+    text-align: right;
+    color: var(--color-code-gutter);
+    user-select: none;
+  }
+  /* Notes: beside the code when there is room, underneath when there isn't */
+  .code-block__body--notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @container (min-width: 640px) {
+    .code-block__body--notes {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+    .code-block__body--notes .code-block__notes {
+      border-top: 0;
+      border-left: 1px solid var(--color-code-border);
+    }
+  }
+  .code-block__marker {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-left: var(--space-8);
+    border-radius: var(--radius-pill);
+    background: var(--color-code-property);
+    color: var(--color-code-surface);
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    vertical-align: 1px;
+    user-select: none;
+  }
+  .code-block__notes {
+    display: grid;
+    align-content: start;
+    gap: var(--space-16);
+    margin: 0;
+    padding: var(--space-16) var(--space-20);
+    border-top: 1px solid var(--color-code-border);
+    background: var(--color-code-bar);
+    list-style: none;
+  }
+  .code-block__note {
+    display: flex;
+    gap: var(--space-12);
+  }
+  .code-block__note .code-block__marker {
+    margin: 2px 0 0;
+  }
+  .code-block__note p {
+    margin: 0;
+  }
+  .code-block__note-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8);
+    color: var(--color-code-property);
+  }
+  .code-block__note-tag,
+  .code-block__note-text {
+    color: var(--color-code-text-muted);
+  }
+  .code-block__note-text {
+    margin-top: var(--space-4);
+  }
+  .code-block__status {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding: var(--space-6) var(--space-20);
+    border-top: 1px solid var(--color-code-border);
+    color: var(--color-code-text-muted);
+  }
+  .code-block :global(.tok-keyword) { color: var(--color-code-keyword); }
+  .code-block :global(.tok-string) { color: var(--color-code-string); }
+  .code-block :global(.tok-property) { color: var(--color-code-property); }
+  .code-block :global(.tok-number) { color: var(--color-code-number); }
+  .code-block :global(.tok-comment) { color: var(--color-code-comment); font-style: italic; }
+
+  @media (forced-colors: active) {
+    .code-block { border-color: CanvasText; }
+    .code-block__tab { box-shadow: none; text-decoration: underline; }
+    .code-block__marker { border: 1px solid CanvasText; }
   }
 </style>

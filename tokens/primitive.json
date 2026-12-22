@@ -91,6 +91,10 @@
       }
     },
     "green": {
+      "200": {
+        "$value": "#9be3a8",
+        "$description": "Code strings. 11.44:1 on #161b26."
+      },
       "800": {
         "$value": "#135b27",
         "$description": "Status: pass. 7.02:1 on #ededed."
@@ -103,6 +107,18 @@
       }
     },
     "ink": {
+      "1000": {
+        "$value": "#0d1117",
+        "$description": "Code editor surface."
+      },
+      "900": {
+        "$value": "#161b26",
+        "$description": "Code editor title bar."
+      },
+      "800": {
+        "$value": "#263042",
+        "$description": "Code editor dividers (decorative)."
+      },
       "950": {
         "$value": "#111827",
         "$description": "Opaque dark surface; fallback for dark glass."
@@ -157,6 +173,26 @@
       "a16": {
         "$value": "rgba(255, 255, 255, 0.16)",
         "$description": "Dark glass edge."
+      }
+    },
+    "slate": {
+      "100": {
+        "$value": "#e6e9ef",
+        "$description": "Code text. 15.56:1 on #0d1117."
+      },
+      "300": {
+        "$value": "#aab3c2",
+        "$description": "Code comments and editor labels. 8.15:1 on #161b26: WCAG AAA."
+      },
+      "350": {
+        "$value": "#9aa3b2",
+        "$description": "Line numbers. 7.44:1 on #0d1117: WCAG AAA."
+      }
+    },
+    "amber": {
+      "200": {
+        "$value": "#f2cf8a",
+        "$description": "Code numbers and units. 11.54:1 on #161b26."
       }
     }
   },

@@ -151,6 +151,42 @@
         "$value": "{color.blue.a20}",
         "$description": "Swirl contour lines in the side gutters (decorative)."
       }
+    },
+    "code": {
+      "$description": "Code editor (CodeBlock, TokenPipeline). Dark in both themes. Every text colour is 7:1 or above on the darkest code surface.",
+      "surface": {
+        "$value": "{color.ink.1000}"
+      },
+      "bar": {
+        "$value": "{color.ink.900}"
+      },
+      "border": {
+        "$value": "{color.ink.800}"
+      },
+      "text": {
+        "$value": "{color.slate.100}"
+      },
+      "text-muted": {
+        "$value": "{color.slate.300}"
+      },
+      "gutter": {
+        "$value": "{color.slate.350}"
+      },
+      "keyword": {
+        "$value": "{color.purple.300}"
+      },
+      "string": {
+        "$value": "{color.green.200}"
+      },
+      "property": {
+        "$value": "{color.blue.300}"
+      },
+      "number": {
+        "$value": "{color.amber.200}"
+      },
+      "comment": {
+        "$value": "{color.slate.300}"
+      }
     }
   },
   "typography": {

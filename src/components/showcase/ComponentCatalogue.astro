@@ -5,6 +5,8 @@
  */
 import type { ComponentDoc, Level } from '../../lib/design-system';
 import CodeBlock from '../molecules/CodeBlock.astro';
+import Icon from '../atoms/Icon.astro';
+import { annotateProps } from '../../lib/props-notes';
 
 interface Props {
   components: ComponentDoc[];
@@ -33,9 +35,13 @@ const levels: { level: Level; title: string; blurb: string }[] = [
               <summary class="item__summary">
                 <span class="type-label text-primary">{c.name}</span>
                 <span class="item__desc type-caption text-secondary">{c.summary}</span>
+                <Icon name="chevron" class="item__chevron" />
               </summary>
               <div class="item__body">
-                {c.propsSource && <CodeBlock label={`${c.propsType} · src/types/schema.ts`} code={c.propsSource} />}
+                {c.propsSource && (() => {
+                  const { code, notes } = annotateProps(c.propsSource);
+                  return <CodeBlock label={`${c.propsType} · src/types/schema.ts`} lang="ts" code={code} notes={notes} />;
+                })()}
                 <dl class="item__meta type-caption">
                   <div>
                     <dt class="text-muted">File</dt>
@@ -96,12 +102,29 @@ const levels: { level: Level; title: string; blurb: string }[] = [
   }
   .item__summary {
     display: grid;
-    grid-template-columns: 160px minmax(0, 1fr);
+    grid-template-columns: 160px minmax(0, 1fr) auto;
     gap: var(--space-16);
     align-items: baseline;
     padding: var(--space-12) var(--space-16);
     cursor: pointer;
-    list-style-position: inside;
+    list-style: none;
+  }
+  /* Chevron: points down when closed, flips up when open */
+  .item__summary :global(.item__chevron) {
+    align-self: center;
+    color: var(--color-text-secondary);
+    transition: transform var(--motion-transition-base);
+  }
+  .item[open] > .item__summary :global(.item__chevron) {
+    transform: rotate(180deg);
+  }
+  .item__summary:hover :global(.item__chevron) {
+    color: var(--color-text-link);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .item__summary :global(.item__chevron) {
+      transition: none;
+    }
   }
   .item__summary::-webkit-details-marker {
     display: none;
@@ -143,8 +166,15 @@ const levels: { level: Level; title: string; blurb: string }[] = [
       gap: var(--space-12);
     }
     .item__summary {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-4);
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-4) var(--space-12);
+    }
+    .item__desc {
+      grid-column: 1;
+    }
+    .item__summary :global(.item__chevron) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
     }
     .item__meta > div {
       grid-template-columns: minmax(0, 1fr);
